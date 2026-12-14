@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#04070c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>DOKSANBES — Futbol Maç Analiz &amp; Tahmin</title>
+<meta name="description" content="DOKSANBES — profesyonel futbol maç analizi, tahminleri ve şeffaf performans istatistikleri." />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== SPLASH ==================== -->
+<div class="splash" id="splash" aria-label="DOKSANBES yükleniyor">
+  <div class="splash__glow"></div>
+  <div class="splash__logo">
+    <img src="logo.png" alt="" width="92" height="92" />
+  </div>
+  <div class="splash__word" aria-hidden="true">
+    <span>D</span><span>O</span><span>K</span><span>S</span><span>A</span><span>N</span><span>B</span><span>E</span><span>S</span>
+  </div>
+  <div class="splash__tag">MAÇ ANALİZ &amp; TAHMİN <i class="beta-mini">BETA</i></div>
+  <div class="splash__bar"><i id="splashBar"></i></div>
+</div>
+
+<!-- ==================== BETA KARŞILAMA (ilk açılış) ==================== -->
+<div class="betamodal" id="betaModal" hidden>
+  <div class="betamodal__card" role="dialog" aria-modal="true" aria-labelledby="betaTitle">
+    <span class="betamodal__badge">BETA</span>
+    <h3 id="betaTitle">DOKSANBES Beta'ya Hoş Geldin</h3>
+    <p>Uygulama şu an <b>beta</b> aşamasında — ilk sürümlerden birini kullanıyorsun. Bu süreçte eksikler ve sürpriz değişiklikler olabilir; sabrın ve geri bildirimlerin için şimdiden teşekkürler.</p>
+    <div class="betamodal__warn">
+      <b>⚠ Tahminler kesin değildir</b>
+      Bu uygulamadaki tüm tahmin ve analizler istatistiksel verilere ve yoruma dayanır. Maç sonuçlarını kimse önceden bilemez; hiçbir tahmin %100 tutma garantisi vermez. Burada yapılan yalnızca olasılık yorumudur.
+    </div>
+    <p class="betamodal__fair">Sorumlu oyun: Kaybetmeyi göze alamayacağın hiçbir şeyi riske atma. İyi maçlar! ⚽</p>
+    <button class="btn btn--primary btn--block" id="betaOk">Anladım, Devam Et</button>
+  </div>
+</div>
+
+<!-- ==================== ÇEVİRMİŞ UYGULAMA ==================== -->
+<div class="phone" id="app">
+
+  <!-- ÜST BAR -->
+  <header class="appbar" id="appbar">
+    <div class="appbar__brand">
+      <img src="logo.png" alt="" width="30" height="30" />
+      <b>DOKSANBES</b><span class="beta-pill" title="Beta sürüm">BETA</span>
+    </div>
+    <button class="iconbtn" id="bellBtn" aria-label="Bildirimler">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <i class="badge" id="bellBadge" hidden>0</i>
+    </button>
+  </header>
+
+  <!-- ÇEVRİMDIŞI UYARISI -->
+  <div class="offline" id="offlineBar" hidden>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 3.5-2.3M19 12.9a10 10 0 0 0-6-2.8M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-9.5-3.7"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+    İnternet bağlantısı yok — kayıtlı veriler gösteriliyor.
+  </div>
+
+  <main class="views" id="views">
+
+    <!-- ==================== 1) MAÇLAR ==================== -->
+    <section class="view is-active" id="view-matches" data-view="matches">
+      <div class="view__scroll">
+
+        <!-- Performans / şeffaflık -->
+        <div class="perf glass reveal" id="perfCard">
+          <div class="perf__head">
+            <span class="kicker">Şeffaf Performans</span>
+            <button class="linkbtn" id="perfToggle" aria-expanded="false">Detay ▾</button>
+          </div>
+          <div class="perf__row">
+            <div class="perf__main">
+              <div class="perf__rate"><b id="perfRate">0</b><span>%</span></div>
+              <div class="perf__label">Gerçekleşen başarı oranı</div>
+            </div>
+            <div class="perf__bars" aria-hidden="true">
+              <div class="ring" style="--p:0" id="perfRing"><span id="perfRingTxt">–</span></div>
+              <em class="ringcap">bugün</em>
+            </div>
+          </div>
+          <div class="perf__stats">
+            <div><b id="perfWon">0</b><span>Kazanan</span></div>
+            <div><b id="perfLost">0</b><span>Kaybeden</span></div>
+            <div><b id="perfCancel">0</b><span>İptal</span></div>
+            <div><b id="perfTotal">0</b><span>Toplam</span></div>
+          </div>
+          <div class="perf__more" id="perfMore" hidden>
+            <div class="perflines">
+              <div class="pline"><span>Bugün</span><i><u id="dayBar" style="width:0%"></u></i><b id="dayTxt">0/0</b></div>
+              <div class="pline"><span>Son 7 gün</span><i><u id="weekBar" style="width:0%"></u></i><b id="weekTxt">0/0</b></div>
+              <div class="pline"><span>Son 30 gün</span><i><u id="monthBar" style="width:0%"></u></i><b id="monthTxt">0/0</b></div>
+            </div>
+            <p class="disclaimer">Güven yüzdesi bir tahminin güçlü olduğunu; gerçekleşen başarı oranının ise geçmiş sonuçlara dayandığını gösterir. <b>Hiçbiri garanti kazanma anlamına gelmez.</b></p>
+          </div>
+        </div>
+
+        <!-- Arama -->
+        <div class="searchwrap reveal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="searchInput" placeholder="Takım veya lig ara…" autocomplete="off" />
+          <button class="clearbtn" id="searchClear" hidden aria-label="Aramayı temizle">✕</button>
+        </div>
+
+        <!-- Filtreler -->
+        <div class="chips reveal" id="filterChips" role="tablist" aria-label="Maç filtreleri">
+          <button class="chip is-active" data-filter="all">Tümü</button>
+          <button class="chip" data-filter="today">Bugün</button>
+          <button class="chip" data-filter="tomorrow">Yarın</button>
+          <button class="chip" data-filter="upcoming">Gelecek</button>
+          <button class="chip" data-filter="finished">Tamamlanan</button>
+          <button class="chip" data-filter="won">Kazanan</button>
+          <button class="chip" data-filter="lost">Kaybeden</button>
+        </div>
+        <div class="leagueselect reveal">
+          <select id="leagueSelect" aria-label="Lige göre filtrele">
+            <option value="">Tüm ligler</option>
+          </select>
+        </div>
+
+        <!-- Liste -->
+        <div class="list" id="matchList" aria-live="polite"></div>
+
+        <div class="empty" id="matchEmpty" hidden>
+          <div class="empty__ic">⚽</div>
+          <b>Bu filtrede maç yok</b>
+          <p>Farklı bir filtre seçin veya aramayı temizleyin.</p>
+        </div>
+
+        <div class="skeletons" id="matchSkeleton" aria-hidden="true" hidden>
+          <div class="sk"></div><div class="sk"></div><div class="sk"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2) FAVORİLER ==================== -->
+    <section class="view" id="view-favorites" data-view="favorites">
+      <div class="view__scroll">
+        <div class="pagehead reveal">
+          <h2>Favorilerim</h2>
+          <p>Kaydettiğin maçlar ve güncel sonuçları.</p>
+        </div>
+        <div class="list" id="favList"></div>
+        <div class="empty" id="favEmpty" hidden>
+          <div class="empty__ic empty__ic--heart">♡</div>
+          <b>Henüz favorin yok</b>
+          <p>Maç kartındaki kalbe dokunarak maçları buraya ekleyebilirsin.</p>
+          <button class="btn btn--ghost" data-goto="matches">Maçlara Git</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3) CÜZDAN ==================== -->
+    <section class="view" id="view-wallet" data-view="wallet">
+      <div class="view__scroll">
+        <div class="pagehead reveal">
+          <h2>Cüzdan</h2>
+          <p>Bakiyen, maç maç bahislerin ve kazanç/kayıp analizlerin.</p>
+        </div>
+
+        <!-- Bakiye -->
+        <div class="balance glass reveal">
+          <span class="kicker">Toplam Bakiye</span>
+          <div class="balance__amt"><i>₺</i><b id="balAmt">0</b></div>
+          <div class="balance__acts">
+            <button class="btn btn--primary btn--sm" id="balAdd" type="button">＋ Para Ekle</button>
+            <button class="btn btn--ghost btn--sm" id="balSub" type="button">－ Para Çek</button>
+          </div>
+          <form class="balance__row" id="balForm" hidden>
+            <input type="number" id="balAmtInput" min="0" step="0.01" placeholder="Tutar (₺)" />
+            <button class="btn btn--primary btn--sm" type="submit" id="balApply">Onayla</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="balCancel">Vazgeç</button>
+          </form>
+        </div>
+
+        <!-- Özet -->
+        <div class="wstats reveal">
+          <div class="wstat"><b id="wStake">₺0</b><span>Yatırılan</span></div>
+          <div class="wstat wstat--up"><b id="wWon">₺0</b><span>Kazanç</span></div>
+          <div class="wstat wstat--down"><b id="wLost">₺0</b><span>Kayıp</span></div>
+          <div class="wstat"><b id="wNet">₺0</b><span>Net</span></div>
+        </div>
+
+        <!-- Bahis ekle -->
+        <button class="btn btn--primary btn--block reveal" id="betNewBtn" type="button">＋ Bahis Ekle</button>
+        <form class="mform glass" id="betForm" hidden>
+          <div class="mform__title">Yeni Bahis</div>
+          <label class="field"><span>Maç</span>
+            <select id="betMatch" required><option value="">— Maç seç —</option></select>
+          </label>
+          <div class="grid2">
+            <label class="field"><span>Tutar (₺)</span>
+              <input id="betStake" type="number" min="1" step="0.01" placeholder="100" required />
+            </label>
+            <label class="field"><span>Oran</span>
+              <input id="betOdds" type="number" min="1.01" step="0.01" placeholder="1.50" />
+            </label>
+          </div>
+          <div class="mform__actions">
+            <button type="button" class="btn btn--ghost" id="betCancel">Vazgeç</button>
+            <button type="submit" class="btn btn--primary">Kaydet</button>
+          </div>
+        </form>
+
+        <!-- Bahis listesi -->
+        <div class="kicker reveal" style="margin:18px 0 10px">Maç Bazlı Analiz</div>
+        <div class="betlist" id="betList"></div>
+        <div class="empty" id="betEmpty" hidden>
+          <div class="empty__ic">👛</div>
+          <b>Henüz bahis yok</b>
+          <p>“Bahis Ekle” ile bir maça yatırdığın tutarı kaydet; sonuçlandırılınca kazanç/kayıp burada görünür.</p>
+        </div>
+        <p class="disclaimer">Cüzdan yalnızca kendi tuttuğun defterdir; sonuçlar maçların gerçek sonuçlandırmasından türetilir. Kaybetmeyi göze alamayacağın tutarları riske atma.</p>
+      </div>
+    </section>
+
+    <!-- ==================== 4) HESAP ==================== -->
+    <section class="view" id="view-admin" data-view="admin">
+      <div class="view__scroll">
+
+        <!-- Giriş ekranı -->
+        <div class="adminlogin reveal" id="adminLogin">
+          <div class="adminlogin__ic">
+            <img src="logo.png" alt="" width="44" height="44" />
+          </div>
+          <h2>Giriş Yap</h2>
+          <p>Hesabına giriş yap; maçları ve cüzdanı yönet.</p>
+          <form class="form" id="loginForm" novalidate>
+            <label class="field">
+              <span>Kullanıcı adı</span>
+              <input type="text" id="loginUser" autocomplete="username" placeholder="" />
+            </label>
+            <label class="field">
+              <span>Şifre</span>
+              <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••" />
+            </label>
+            <p class="formerr" id="loginErr" hidden></p>
+            <button class="btn btn--primary btn--block" type="submit">Giriş Yap</button>
+          </form>
+        </div>
+
+        <!-- Yönetim paneli -->
+        <div class="adminpanel" id="adminPanel" hidden>
+          <div class="adminhead">
+            <div>
+              <span class="kicker">Yönetim Paneli</span>
+              <h2>Merhaba, doksanbes</h2>
+            </div>
+            <div class="adminhead__acts">
+              <button class="btn btn--ghost btn--sm" id="reseedBtn" title="Örnek demo verilerini yeniden yükle">↺ Demo</button>
+              <button class="btn btn--ghost btn--sm" id="logoutBtn">Çıkış</button>
+            </div>
+          </div>
+
+          <div class="segs" id="adminSegs" role="tablist">
+            <button class="seg is-active" data-seg="matches">Maçlar</button>
+            <button class="seg" data-seg="settle">Sonuçlandırma</button>
+            <button class="seg" data-seg="stats">İstatistik</button>
+            <button class="seg" data-seg="history">Geçmiş</button>
+            <button class="seg" data-seg="announce">Duyuru</button>
+            <button class="seg" data-seg="events">Etkinlik</button>
+            <button class="seg" data-seg="data">Veri</button>
+          </div>
+
+          <!-- Maç yönetimi -->
+          <div class="segpanel is-active" id="seg-matches">
+            <button class="btn btn--primary btn--block" id="newMatchBtn">＋ Yeni Maç Ekle</button>
+
+            <form class="mform glass" id="matchForm" hidden>
+              <div class="mform__title" id="mformTitle">Yeni Maç</div>
+              <div class="grid2">
+                <label class="field"><span>Ev sahibi *</span><input id="fHome" placeholder="Fenerbahçe" required /></label>
+                <label class="field"><span>Deplasman *</span><input id="fAway" placeholder="Başakşehir" required /></label>
+                <label class="field"><span>Ev sahibi kısaltma</span><input id="fHomeAb" maxlength="3" placeholder="FB" /></label>
+                <label class="field"><span>Deplasman kısaltma</span><input id="fAwayAb" maxlength="3" placeholder="İŞ" /></label>
+                <label class="field"><span>Lig *</span><input id="fLeague" list="leagueList" placeholder="Trendyol Süper Lig" required /></label>
+                <datalist id="leagueList"></datalist>
+                <label class="field"><span>Tarih *</span><input id="fDate" type="date" required /></label>
+                <label class="field"><span>Saat *</span><input id="fTime" type="time" required /></label>
+                <label class="field"><span>Maç durumu</span>
+                  <select id="fStatus">
+                    <option value="scheduled">Yaklaşan</option>
+                    <option value="live">Canlı</option>
+                    <option value="finished">Tamamlandı</option>
+                  </select>
+                </label>
+                <label class="field"><span>Yayın durumu</span>
+                  <select id="fPublish">
+                    <option value="published">Yayında</option>
+                    <option value="draft">Taslak</option>
+                    <option value="archived">Arşiv</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="mform__sub">
+                <span>Tahminler</span>
+                <button type="button" class="linkbtn" id="addPredBtn">＋ Tahmin ekle</button>
+              </div>
+              <div class="predrows" id="predRows"></div>
+
+              <label class="field"><span>Analiz açıklaması</span>
+                <textarea id="fAnalysis" rows="3" placeholder="Maç hakkında analiz notu…"></textarea>
+              </label>
+
+              <div class="mform__actions">
+                <button class="btn btn--primary" type="submit" id="mformSave">Kaydet</button>
+                <button class="btn btn--ghost" type="button" id="mformCancel">Vazgeç</button>
+              </div>
+            </form>
+
+            <div class="list" id="adminMatchList"></div>
+            <div class="empty" id="adminEmpty" hidden>
+              <div class="empty__ic">📋</div><b>Henüz maç yok</b><p>İlk maçınızı yukarıdaki formdan ekleyin.</p>
+            </div>
+          </div>
+
+          <!-- Sonuçlandırma -->
+          <div class="segpanel" id="seg-settle">
+            <p class="seghint">Her tahmin için ayrı sonuç seçin. Değişiklik tüm kullanıcı ekranlarına anında yansır ve geçmişe kaydedilir.</p>
+            <div class="list" id="settleList"></div>
+            <div class="empty" id="settleEmpty" hidden>
+              <div class="empty__ic">✅</div><b>Sonuçlandırılacak tahmin yok</b><p>Tüm tahminler sonuçlandırılmış görünüyor.</p>
+            </div>
+          </div>
+
+          <!-- İstatistik -->
+          <div class="segpanel" id="seg-stats">
+            <div class="statgrid" id="statGrid"></div>
+            <div class="glass statbox">
+              <span class="kicker">Günlük performans (son 14 gün)</span>
+              <div class="daybars" id="dayBars"></div>
+            </div>
+            <div class="glass statbox">
+              <span class="kicker">Dönemsel başarı</span>
+              <div class="perflines" id="periodLines"></div>
+            </div>
+          </div>
+
+          <!-- Geçmiş -->
+          <div class="segpanel" id="seg-history">
+            <div class="list" id="historyList"></div>
+            <div class="empty" id="historyEmpty" hidden>
+              <div class="empty__ic">🕓</div><b>Henüz değişiklik yok</b><p>Sonuç değiştikçe buraya kaydedilecek.</p>
+            </div>
+          </div>
+
+          <!-- Duyuru -->
+          <div class="segpanel" id="seg-announce">
+            <form class="mform glass" id="announceForm">
+              <div class="mform__title">Kullanıcılara duyuru gönder</div>
+              <label class="field"><span>Başlık</span><input id="anTitle" placeholder="Örn: Bu hafta özel analiz" required /></label>
+              <label class="field"><span>Mesaj</span><textarea id="anBody" rows="3" placeholder="Duyuru metni…" required></textarea></label>
+              <button class="btn btn--primary btn--block" type="submit">Bildirim Gönder</button>
+            </form>
+            <div class="glass statbox">
+              <span class="kicker">Bildirim tercihleri (cihaz)</span>
+              <div class="toggles" id="notifPrefs"></div>
+            </div>
+          </div>
+
+          <!-- Etkinlik yönetimi -->
+          <div class="segpanel" id="seg-events">
+            <button class="btn btn--primary btn--block" id="newEventBtn">＋ Yeni Etkinlik</button>
+
+            <form class="mform glass" id="eventForm" hidden>
+              <div class="mform__title" id="eformTitle">Yeni Etkinlik</div>
+              <div class="grid2">
+                <label class="field"><span>Başlık *</span><input id="eTitle" placeholder="Eylül Etkinliği" required /></label>
+                <label class="field"><span>Açıklama</span><input id="eDesc" placeholder="10 adımda seriyi sürdür!" /></label>
+                <label class="field"><span>Başlangıç oranı</span><input id="eOdds" type="number" step="0.01" min="1.01" value="1.20" /></label>
+                <label class="field"><span>Adım sayısı</span><input id="eCount" type="number" min="1" max="30" value="10" /></label>
+                <label class="field"><span>Giriş Ücreti (₺) — 1. adımda görünür</span><input id="eFee" type="number" min="0" step="1" placeholder="Örn: 100" /></label>
+                <label class="field"><span>Toplam Kazanç (₺) — ilerledikçe güncelle</span><input id="eWinn" type="number" min="0" step="1" placeholder="Örn: 1500" /></label>
+              </div>
+              <p class="formhint">Giriş ücreti yalnızca bilgi amaçlıdır; paradan tahsil edilmez.</p>
+              <button type="button" class="btn btn--ghost btn--sm" id="eGen">↻ Adımları Oluştur</button>
+              <div class="evsteps" id="evSteps"></div>
+              <div class="mform__actions">
+                <button type="button" class="btn btn--ghost" id="eCancel">Vazgeç</button>
+                <button type="submit" class="btn btn--primary" id="eSave">Kaydet</button>
+              </div>
+            </form>
+
+            <div class="evadminlist" id="eventAdminList"></div>
+            <div class="empty" id="eventAdminEmpty" hidden>
+              <div class="empty__ic">🏆</div>
+              <b>Etkinlik yok</b>
+              <p>İlk etkinliği oluştur: başlangıç oranı, adım sayısı ve her adımın maçını sen belirle.</p>
+            </div>
+          </div>
+
+          <!-- Veri: yedekleme / geri yükleme / CSV -->
+          <div class="segpanel" id="seg-data">
+            <div class="glass statbox">
+              <span class="kicker">💾 Yedek Al</span>
+              <p class="databrief">Maçlar, tahminler, favoriler, cüzdan, bahisler, etkinlikler ve ayarlar tek dosyaya yazılır. Tarayıcı verisi silinse bile bu dosyayla geri getirebilirsin.</p>
+              <button class="btn btn--primary btn--block" id="btnExport">⬇ JSON Yedek İndir</button>
+            </div>
+
+            <div class="glass statbox">
+              <span class="kicker">♻️ Geri Yükle</span>
+              <p class="databrief">Daha önce aldığın yedeği seç. <b>Mevcut tüm veriler silinip</b> yedektekiyle değiştirilir — geri alınamaz.</p>
+              <label class="btn btn--ghost btn--block" for="fileRestore">⬆ Yedek Dosyası Seç (JSON)</label>
+              <input type="file" id="fileRestore" accept="application/json,.json" hidden />
+              <div class="restoreinfo" id="restoreInfo" hidden></div>
+            </div>
+
+            <div class="glass statbox">
+              <span class="kicker">📊 Tablo Dışa Aktarım (CSV · Excel uyumlu)</span>
+              <div class="databtns">
+                <button class="btn btn--ghost" id="btnCsvBets">⬇ Bahisler.csv</button>
+                <button class="btn btn--ghost" id="btnCsvMatches">⬇ Maçlar.csv</button>
+              </div>
+            </div>
+
+            <p class="disclaimer">Yedekler yalnızca bu cihazda üretilir; hiçbir veri sunucuya gönderilmez.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4) ETKİNLİKLER ==================== -->
+    <section class="view" id="view-events" data-view="events">
+      <div class="view__scroll">
+        <div class="pagehead reveal">
+          <h2>Etkinlikler</h2>
+          <p>Adım adım ilerleyen tahmin yarışmaları — seriyi sürdür, ödüle yaklaş.</p>
+        </div>
+        <div class="eventlist" id="eventList"></div>
+        <div class="empty" id="eventEmpty" hidden>
+          <div class="empty__ic empty__ic--trophy">🏆</div>
+          <b>Şu an etkinlik yok</b>
+          <p>Yeni etkinlikler açıldığında burada listelenecek. Takipte kal!</p>
+        </div>
+        <p class="disclaimer">Etkinliklerdeki tahminler de tahmindir; kesin sonuç garantisi yoktur. Sorumlu oynayın.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ETKİNLİK DETAY SAYFASI ==================== -->
+  <div class="sheet" id="eventSheet" role="dialog" aria-modal="true" aria-label="Etkinlik detayı" hidden>
+    <div class="sheet__inner" id="eventInner"></div>
+  </div>
+
+  <!-- ==================== MAÇ DETAY SAYFASI ==================== -->
+  <div class="sheet" id="detailSheet" role="dialog" aria-modal="true" aria-label="Maç detayı" hidden>
+    <div class="sheet__inner" id="detailInner"></div>
+  </div>
+
+  <!-- ==================== BİLDİRİM MERKEZİ ==================== -->
+  <div class="panel" id="notifPanel" role="dialog" aria-modal="true" aria-label="Bildirimler" hidden>
+    <div class="panel__box">
+      <div class="panel__head">
+        <b>Bildirimler</b>
+        <div>
+          <button class="linkbtn" id="markReadBtn">Tümünü okundu yap</button>
+          <button class="iconbtn iconbtn--sm" id="notifClose" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+      <div class="toggles panel__prefs" id="panelPrefs"></div>
+      <div class="list" id="notifList"></div>
+      <div class="empty" id="notifEmpty" hidden>
+        <div class="empty__ic">🔔</div><b>Bildirim yok</b><p>Yeni maçlar ve sonuçlar burada görünecek.</p>
+      </div>
+      <button class="btn btn--ghost btn--block" id="clearNotifs">Bildirimleri Temizle</button>
+    </div>
+  </div>
+
+  <!-- ==================== ALT NAVİGASYON ==================== -->
+  <nav class="tabbar" id="tabbar" aria-label="Ana menü">
+    <button class="tab is-active" data-tab="matches" aria-label="Maçlar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><circle cx="12" cy="15" r="2.2"/></svg>
+      <span>MAÇLAR</span><i></i>
+    </button>
+    <button class="tab" data-tab="favorites" aria-label="Favoriler">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 21.4l8.8-8.4a5.2 5.2 0 0 0 0-7.4z"/></svg>
+      <span>FAVORİLER</span><i></i>
+    </button>
+    <button class="tab" data-tab="wallet" aria-label="Cüzdan">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H17a2 2 0 0 1 2 2v1"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M16.2 13.8h2.3"/><circle cx="17.35" cy="13.8" r=".6" fill="currentColor" stroke="none"/></svg>
+      <span>CÜZDAN</span><i></i>
+    </button>
+    <button class="tab" data-tab="events" aria-label="Etkinlik">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5A1.5 1.5 0 0 0 3 7.5C3 9.4 4.6 11 6.5 11H7M17 6h2.5A1.5 1.5 0 0 1 21 7.5C21 9.4 19.4 11 17.5 11H17"/><path d="M12 14v3M9 21h6M10 17h4l.6 4h-5.2z"/></svg>
+      <span>ETKİNLİK</span><i></i>
+    </button>
+    <button class="tab" data-tab="admin" aria-label="Hesap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.7"/><path d="M4.5 20.5c1.3-3.7 4.1-5.6 7.5-5.6s6.2 1.9 7.5 5.6"/></svg>
+      <span>HESAP</span><i></i>
+    </button>
+    <span class="tabbar__ind" id="tabInd" aria-hidden="true"></span>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
